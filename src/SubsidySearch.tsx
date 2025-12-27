@@ -3,6 +3,7 @@ import { Button, Paragraph } from '@toss/tds-mobile';
 import { useNavigate } from 'react-router-dom';
 import { useRegions } from "./hooks/useRegions";
 import { useSubsidies } from "./hooks/useSubsidies";
+import { useAdMob } from "./hooks/useAdMob";
 import { filterSubsidies, getManufacturerList } from "./utils/subsidyUtils";
 import {
   SearchHeader,
@@ -12,6 +13,7 @@ import {
   SubsidyCard,
   EmptyState
 } from "./components/SubsidySearch";
+import { AdPromotionBottomSheet } from "./components/AdPromotionBottomSheet";
 
 const SubsidySearch = () => {
   const navigate = useNavigate();
@@ -19,6 +21,7 @@ const SubsidySearch = () => {
   // 커스텀 훅으로 데이터 관리
   const { regions } = useRegions();
   const { subsidies, loading, hasSearched, searchSubsidies, resetSubsidies } = useSubsidies();
+  const { loadAndShowAd } = useAdMob();
   
   // 지역 선택 상태
   const [selectedSido, setSelectedSido] = useState<string>("");
@@ -27,6 +30,11 @@ const SubsidySearch = () => {
   // 필터링 상태
   const [selectedManufacturer, setSelectedManufacturer] = useState<string>("");
   const [searchKeyword, setSearchKeyword] = useState<string>("");
+  
+  // 광고 관련 상태
+  const [searchCount, setSearchCount] = useState<number>(0);
+  const [showAdBottomSheet, setShowAdBottomSheet] = useState<boolean>(false);
+  const [pendingSearch, setPendingSearch] = useState<boolean>(false);
 
   // 필터링된 결과 계산
   const filteredSubsidies = filterSubsidies(subsidies, selectedManufacturer, searchKeyword);
@@ -51,7 +59,38 @@ const SubsidySearch = () => {
     setSelectedManufacturer("");
     setSearchKeyword("");
     
-    await searchSubsidies(regions, selectedSido, selectedSigungu);
+    // 검색 횟수 증가
+    const newSearchCount = searchCount + 1;
+    setSearchCount(newSearchCount);
+    
+    // 2번째 검색부터 광고 표시
+    if (newSearchCount >= 2) {
+      setShowAdBottomSheet(true);
+      setPendingSearch(true);
+    } else {
+      // 첫 번째 검색은 바로 실행
+      await searchSubsidies(regions, selectedSido, selectedSigungu);
+    }
+  };
+
+  // 광고 바텀시트에서 확인 클릭
+  const handleAdConfirm = async () => {
+    setShowAdBottomSheet(false);
+    
+    // 광고 로드 및 표시
+    await loadAndShowAd();
+    
+    // 광고 종료 후 검색 실행
+    if (pendingSearch) {
+      await searchSubsidies(regions, selectedSido, selectedSigungu);
+      setPendingSearch(false);
+    }
+  };
+
+  // 광고 바텀시트 닫기
+  const handleAdClose = () => {
+    setShowAdBottomSheet(false);
+    setPendingSearch(false);
   };
 
   // 안내 문구 링크 클릭 핸들러
@@ -60,11 +99,12 @@ const SubsidySearch = () => {
   };
 
   return (
-    <div style={{ 
-      backgroundColor: '#fff',
-    }}>
-      {/* 헤더 */}
-      <SearchHeader />
+    <>
+      <div style={{ 
+        backgroundColor: '#fff',
+      }}>
+        {/* 헤더 */}
+        <SearchHeader />
 
       {/* 필터 영역 */}
       <div style={{ padding: '20px', backgroundColor: '#f9fafb' }}>
@@ -96,9 +136,7 @@ const SubsidySearch = () => {
           {/* 안내 문구 */}
           <div style={{
             padding: '8px 10px',
-            // backgroundColor: '#fff',
             borderRadius: '6px',
-            // border: '1px solid #e5e8eb'
           }}>
             <p style={{ 
               fontSize: '11px',
@@ -165,6 +203,14 @@ const SubsidySearch = () => {
         )}
       </div>
     </div>
+
+    {/* 광고 안내 바텀시트 */}
+    <AdPromotionBottomSheet
+      open={showAdBottomSheet}
+      onClose={handleAdClose}
+      onConfirm={handleAdConfirm}
+    />
+  </>
   );
 };
 
