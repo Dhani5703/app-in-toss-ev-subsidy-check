@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Button } from '@toss/tds-mobile';
+import { Button, Paragraph } from '@toss/tds-mobile';
+import { useNavigate } from 'react-router-dom';
 import { useRegions } from "./hooks/useRegions";
 import { useSubsidies } from "./hooks/useSubsidies";
 import { filterSubsidies, getManufacturerList } from "./utils/subsidyUtils";
@@ -13,6 +14,8 @@ import {
 } from "./components/SubsidySearch";
 
 const SubsidySearch = () => {
+  const navigate = useNavigate();
+  
   // 커스텀 훅으로 데이터 관리
   const { regions } = useRegions();
   const { subsidies, loading, hasSearched, searchSubsidies, resetSubsidies } = useSubsidies();
@@ -51,6 +54,11 @@ const SubsidySearch = () => {
     await searchSubsidies(regions, selectedSido, selectedSigungu);
   };
 
+  // 안내 문구 링크 클릭 핸들러
+  const handleInfoClick = () => {
+    navigate('/data-info');
+  };
+
   return (
     <div style={{ 
       backgroundColor: '#fff',
@@ -84,6 +92,26 @@ const SubsidySearch = () => {
           >
             {loading ? "조회 중..." : "보조금 확인하기"}
           </Button>
+
+          {/* 안내 문구 */}
+          <div style={{
+            padding: '8px 10px',
+            // backgroundColor: '#fff',
+            borderRadius: '6px',
+            // border: '1px solid #e5e8eb'
+          }}>
+            <p style={{ 
+              fontSize: '11px',
+              lineHeight: 1.4,
+              color: '#8B95A1',
+              margin: 0
+            }}>
+              본 데이터는 무공해차 통합누리집(ev.or.kr) 공시 기준이며, 실시간 접수 현황에 따라 오차가 발생할 수 있습니다. 
+              <br /> 최종 지급 가능 여부는 반드시 '관할 지자체 환경과' 또는 '구매 대리점'을 통해 확인하시기 바랍니다.
+              {' '}
+              <Paragraph.Link onClick={handleInfoClick} style={{ fontSize: '11px' }}>자세히</Paragraph.Link>
+            </p>
+          </div>
         </div>
       </div>
 
