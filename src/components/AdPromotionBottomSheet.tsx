@@ -35,39 +35,12 @@ export const AdPromotionBottomSheet = ({
           }
           rightButton={
             <Button onClick={onConfirm}>
-              광고 보기
+              확인
             </Button>
           }
         />
       }
     >
-      <div style={{ height: `16px` }} />
-      <div
-        style={{
-          display: `flex`,
-          flexDirection: `column`,
-          justifyContent: `center`,
-          alignItems: `center`,
-          padding: `20px`,
-        }}
-      >
-        <div style={{
-          fontSize: '64px',
-          marginBottom: '20px'
-        }}>
-          📺
-        </div>
-        <p style={{
-          fontSize: '15px',
-          color: '#6B7684',
-          textAlign: 'center',
-          lineHeight: 1.6,
-          margin: 0
-        }}>
-          무료 서비스 제공을 위해<br />
-          짧은 광고를 시청해주세요
-        </p>
-      </div>
     </BottomSheet>
   );
 };

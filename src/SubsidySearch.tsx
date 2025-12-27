@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button, Paragraph } from '@toss/tds-mobile';
 import { useNavigate } from 'react-router-dom';
 import { useRegions } from "./hooks/useRegions";
@@ -14,6 +14,15 @@ import {
   EmptyState
 } from "./components/SubsidySearch";
 import { AdPromotionBottomSheet } from "./components/AdPromotionBottomSheet";
+
+const SEARCH_COUNT_KEY = 'ev-subsidy-search-count';
+const LAST_SEARCH_DATE_KEY = 'ev-subsidy-last-search-date';
+
+// 오늘 날짜를 YYYY-MM-DD 형식으로 반환
+const getTodayString = () => {
+  const today = new Date();
+  return today.toISOString().split('T')[0];
+};
 
 const SubsidySearch = () => {
   const navigate = useNavigate();
@@ -31,10 +40,38 @@ const SubsidySearch = () => {
   const [selectedManufacturer, setSelectedManufacturer] = useState<string>("");
   const [searchKeyword, setSearchKeyword] = useState<string>("");
   
-  // 광고 관련 상태
-  const [searchCount, setSearchCount] = useState<number>(0);
+  // 광고 관련 상태 - localStorage에서 초기값 로드 (날짜 체크)
+  const [searchCount, setSearchCount] = useState<number>(() => {
+    try {
+      const savedDate = localStorage.getItem(LAST_SEARCH_DATE_KEY);
+      const today = getTodayString();
+      
+      // 날짜가 다르면 카운트 리셋
+      if (savedDate !== today) {
+        localStorage.setItem(LAST_SEARCH_DATE_KEY, today);
+        localStorage.setItem(SEARCH_COUNT_KEY, '0');
+        return 0;
+      }
+      
+      // 같은 날이면 저장된 카운트 사용
+      const saved = localStorage.getItem(SEARCH_COUNT_KEY);
+      return saved ? parseInt(saved, 10) : 0;
+    } catch {
+      return 0;
+    }
+  });
   const [showAdBottomSheet, setShowAdBottomSheet] = useState<boolean>(false);
   const [pendingSearch, setPendingSearch] = useState<boolean>(false);
+
+  // searchCount가 변경될 때마다 localStorage에 저장
+  useEffect(() => {
+    try {
+      localStorage.setItem(SEARCH_COUNT_KEY, searchCount.toString());
+      localStorage.setItem(LAST_SEARCH_DATE_KEY, getTodayString());
+    } catch (error) {
+      console.error('Failed to save search count:', error);
+    }
+  }, [searchCount]);
 
   // 필터링된 결과 계산
   const filteredSubsidies = filterSubsidies(subsidies, selectedManufacturer, searchKeyword);
