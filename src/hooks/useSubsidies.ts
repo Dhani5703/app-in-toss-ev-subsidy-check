@@ -16,10 +16,10 @@ export function useSubsidies() {
     regions: Region[],
     selectedSido: string,
     selectedSigungu: string
-  ) => {
+  ): Promise<Subsidy[]> => {
     if (!selectedSido) {
       alert("시/도를 선택해주세요!");
-      return;
+      return [];
     }
 
     setLoading(true);
@@ -31,7 +31,7 @@ export function useSubsidies() {
       if (!targetRegion) {
         alert("해당 지역 정보를 찾을 수 없습니다.");
         setLoading(false);
-        return;
+        return [];
       }
 
       const q = query(
@@ -47,12 +47,19 @@ export function useSubsidies() {
       const sortedData = sortSubsidies(validData);
 
       setSubsidies(sortedData);
+      return sortedData;
     } catch (error) {
       console.error("검색 실패:", error);
       alert("데이터를 불러오는데 실패했습니다.");
+      return [];
     } finally {
       setLoading(false);
     }
+  };
+  
+  const setSearchResults = (data: Subsidy[]) => {
+    setSubsidies(data);
+    setHasSearched(true);
   };
 
   const resetSubsidies = () => {
@@ -65,7 +72,11 @@ export function useSubsidies() {
     loading,
     hasSearched,
     searchSubsidies,
-    resetSubsidies
+    resetSubsidies,
+    setSearchResults,
+    setLoading
   };
 }
+
+
 

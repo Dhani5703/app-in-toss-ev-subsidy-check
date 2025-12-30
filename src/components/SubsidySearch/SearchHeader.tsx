@@ -23,9 +23,11 @@ export function SearchHeader() {
         margin: '12px 0 0 0',
         lineHeight: 1.5
       }}>
-        지역을 선택하고 차량별 보조금을 확인하세요
+        지역을 선택하고 차량별 보조금을 확인해요
       </p>
     </div>
   );
 }
+
+
 

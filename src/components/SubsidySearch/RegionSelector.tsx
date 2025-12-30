@@ -48,7 +48,7 @@ export function RegionSelector({
           onChange={(e) => onSidoChange(e.target.value)}
           style={selectStyle}
         >
-          <option value="">시/도를 선택하세요</option>
+          <option value="">시/도를 선택해요</option>
           {sidoList.map((sido) => (
             <option key={sido} value={sido}>
               {sido}
@@ -67,7 +67,7 @@ export function RegionSelector({
             style={sigunguList.length === 0 ? disabledSelectStyle : selectStyle}
           >
             <option value="">
-              {sigunguList.length === 0 ? "전체(시/군/구 없음)" : "시/군/구를 선택하세요"}
+              {sigunguList.length === 0 ? "시/군/구 전체" : "시/군/구를 선택해요"}
             </option>
             {sigunguList.map((sigungu) => (
               <option key={sigungu} value={sigungu}>

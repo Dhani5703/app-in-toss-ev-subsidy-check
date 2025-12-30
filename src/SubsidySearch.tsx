@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useRegions } from "./hooks/useRegions";
 import { useSubsidies } from "./hooks/useSubsidies";
 import { useAdMob } from "./hooks/useAdMob";
-import { filterSubsidies, getManufacturerList } from "./utils/subsidyUtils";
+import { filterSubsidies, getManufacturerList, getSigunguList } from "./utils/subsidyUtils";
 import {
   SearchHeader,
   RegionSelector,
@@ -29,7 +29,7 @@ const SubsidySearch = () => {
   
   // 커스텀 훅으로 데이터 관리
   const { regions } = useRegions();
-  const { subsidies, loading, hasSearched, searchSubsidies, resetSubsidies } = useSubsidies();
+  const { subsidies, loading, hasSearched, searchSubsidies, resetSubsidies, setSearchResults, setLoading } = useSubsidies();
   const { loadAndShowAd } = useAdMob();
   
   // 지역 선택 상태
@@ -61,7 +61,7 @@ const SubsidySearch = () => {
     }
   });
   const [showAdBottomSheet, setShowAdBottomSheet] = useState<boolean>(false);
-  const [pendingSearch, setPendingSearch] = useState<boolean>(false);
+  const [pendingSearchResults, setPendingSearchResults] = useState<typeof subsidies | null>(null);
 
   // searchCount가 변경될 때마다 localStorage에 저장
   useEffect(() => {
@@ -76,6 +76,9 @@ const SubsidySearch = () => {
   // 필터링된 결과 계산
   const filteredSubsidies = filterSubsidies(subsidies, selectedManufacturer, searchKeyword);
   const manufacturerList = getManufacturerList(subsidies);
+  
+  // 시/군/구 목록 가져오기 (버튼 활성화 조건에 사용)
+  const sigunguList = getSigunguList(regions, selectedSido);
 
   // 시/도 변경 핸들러
   const handleSidoChange = (sido: string) => {
@@ -100,14 +103,19 @@ const SubsidySearch = () => {
     const newSearchCount = searchCount + 1;
     setSearchCount(newSearchCount);
     
-    // 2번째 검색부터 광고 표시
-    if (newSearchCount >= 2) {
+    // 먼저 검색 실행 (결과 확인용)
+    const results = await searchSubsidies(regions, selectedSido, selectedSigungu);
+    
+    // 2번째 검색부터 광고 표시 (단, 검색 결과가 있을 경우에만)
+    if (newSearchCount >= 2 && results.length > 0) {
+      // 검색 결과를 임시 저장하고 광고 바텀시트 표시
+      setPendingSearchResults(results);
       setShowAdBottomSheet(true);
-      setPendingSearch(true);
-    } else {
-      // 첫 번째 검색은 바로 실행
-      await searchSubsidies(regions, selectedSido, selectedSigungu);
+      // 화면에서 데이터 숨기기 (로딩 상태로 표시)
+      resetSubsidies();
+      setLoading(true);
     }
+    // 1회 검색이거나 결과가 없으면 바로 표시 (이미 searchSubsidies에서 state 업데이트됨)
   };
 
   // 광고 바텀시트에서 확인 클릭
@@ -117,17 +125,23 @@ const SubsidySearch = () => {
     // 광고 로드 및 표시
     await loadAndShowAd();
     
-    // 광고 종료 후 검색 실행
-    if (pendingSearch) {
-      await searchSubsidies(regions, selectedSido, selectedSigungu);
-      setPendingSearch(false);
+    // 광고 종료 후 저장된 검색 결과 표시
+    if (pendingSearchResults) {
+      setSearchResults(pendingSearchResults);
+      setPendingSearchResults(null);
+      setLoading(false);
     }
   };
 
   // 광고 바텀시트 닫기
   const handleAdClose = () => {
     setShowAdBottomSheet(false);
-    setPendingSearch(false);
+    // 취소한 경우 저장된 결과도 표시하고 로딩 해제
+    if (pendingSearchResults) {
+      setSearchResults(pendingSearchResults);
+      setPendingSearchResults(null);
+      setLoading(false);
+    }
   };
 
   // 안내 문구 링크 클릭 핸들러
@@ -157,7 +171,7 @@ const SubsidySearch = () => {
           {/* 조회 버튼 */}
           <Button
             onClick={handleSearch}
-            disabled={loading || !selectedSido}
+            disabled={loading || !selectedSido || (sigunguList.length > 0 && !selectedSigungu)}
             style={{
               marginTop: '4px',
               width: '100%',
@@ -167,7 +181,7 @@ const SubsidySearch = () => {
               fontWeight: 700
             }}
           >
-            {loading ? "조회 중..." : "보조금 확인하기"}
+            {loading ? "조회 중이에요" : "보조금 확인하기"}
           </Button>
 
           {/* 안내 문구 */}
@@ -179,10 +193,11 @@ const SubsidySearch = () => {
               fontSize: '11px',
               lineHeight: 1.4,
               color: '#8B95A1',
-              margin: 0
+              margin: 0,
+              textAlign: 'left',
             }}>
-              본 데이터는 무공해차 통합누리집(ev.or.kr) 공시 기준이며, 실시간 접수 현황에 따라 오차가 발생할 수 있습니다. 
-              <br /> 최종 지급 가능 여부는 반드시 '관할 지자체 환경과' 또는 '구매 대리점'을 통해 확인하시기 바랍니다.
+              무공해차 통합누리집 공시 기준으로, 실시간 접수 현황에 따라 오차가 있을 수 있어요. 
+              <br /> 최종 지급 가능 여부는 관할 지자체 환경과 또는 구매 대리점에서 확인해요.
               {' '}
               <Paragraph.Link onClick={handleInfoClick} style={{ fontSize: '11px' }}>자세히</Paragraph.Link>
             </p>
@@ -208,7 +223,7 @@ const SubsidySearch = () => {
               fontSize: '15px',
               color: '#6B7684'
             }}>
-              조회 중...
+              조회 중이에요
             </p>
           </div>
         ) : hasSearched && subsidies.length > 0 ? (
