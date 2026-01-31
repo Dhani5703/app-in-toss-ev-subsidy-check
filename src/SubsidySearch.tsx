@@ -36,6 +36,14 @@ const SubsidySearch = () => {
   const [selectedSido, setSelectedSido] = useState<string>("");
   const [selectedSigungu, setSelectedSigungu] = useState<string>("");
   
+  // 이전 지역 상태 (광고 바텀시트 취소 시 복구용)
+  const [prevSelectedSido, setPrevSelectedSido] = useState<string>("");
+  const [prevSelectedSigungu, setPrevSelectedSigungu] = useState<string>("");
+  
+  // 이전 검색 결과 (광고 바텀시트 취소 시 복구용)
+  const [prevSubsidies, setPrevSubsidies] = useState<typeof subsidies>([]);
+  const [prevHasSearched, setPrevHasSearched] = useState<boolean>(false);
+
   // 필터링 상태
   const [selectedManufacturer, setSelectedManufacturer] = useState<string>("");
   const [searchKeyword, setSearchKeyword] = useState<string>("");
@@ -82,6 +90,14 @@ const SubsidySearch = () => {
 
   // 시/도 변경 핸들러
   const handleSidoChange = (sido: string) => {
+    // 변경 전 상태 저장
+    if (subsidies.length > 0) {
+      setPrevSubsidies(subsidies);
+      setPrevHasSearched(hasSearched);
+    }
+    setPrevSelectedSido(selectedSido);
+    setPrevSelectedSigungu(selectedSigungu);
+    
     setSelectedSido(sido);
     setSelectedSigungu("");
     resetSubsidies();
@@ -89,6 +105,14 @@ const SubsidySearch = () => {
 
   // 시/군/구 변경 핸들러
   const handleSigunguChange = (sigungu: string) => {
+    // 변경 전 상태 저장
+    if (subsidies.length > 0) {
+      setPrevSubsidies(subsidies);
+      setPrevHasSearched(hasSearched);
+    }
+    setPrevSelectedSido(selectedSido);
+    setPrevSelectedSigungu(selectedSigungu);
+    
     setSelectedSigungu(sigungu);
     resetSubsidies();
   };
@@ -107,7 +131,8 @@ const SubsidySearch = () => {
     const results = await searchSubsidies(regions, selectedSido, selectedSigungu);
     
     // 2번째 검색부터 광고 표시 (단, 검색 결과가 있을 경우에만)
-    if (newSearchCount >= 2 && results.length > 0) {
+    // 수정: 3회차(searchCount === 2)에만 광고 표시하고 그 이후에는 표시하지 않음
+    if (newSearchCount === 2 && results.length > 0) {
       // 검색 결과를 임시 저장하고 광고 바텀시트 표시
       setPendingSearchResults(results);
       setShowAdBottomSheet(true);
@@ -115,7 +140,7 @@ const SubsidySearch = () => {
       resetSubsidies();
       setLoading(true);
     }
-    // 1회 검색이거나 결과가 없으면 바로 표시 (이미 searchSubsidies에서 state 업데이트됨)
+    // 1회 검색이거나 결과가 없으면, 또는 4회차 이상이면 바로 표시
   };
 
   // 광고 바텀시트에서 확인 클릭
@@ -123,24 +148,47 @@ const SubsidySearch = () => {
     setShowAdBottomSheet(false);
     
     // 광고 로드 및 표시
-    await loadAndShowAd();
-    
-    // 광고 종료 후 저장된 검색 결과 표시
-    if (pendingSearchResults) {
-      setSearchResults(pendingSearchResults);
-      setPendingSearchResults(null);
-      setLoading(false);
+    // 로딩 상태가 풀리지 않는 문제를 방지하기 위해 try-catch-finally 사용
+    try {
+      await loadAndShowAd();
+    } catch (error) {
+      console.error("Ad show failed:", error);
+    } finally {
+      // 광고 종료 후 (성공/실패 상관없이) 저장된 검색 결과 표시
+      if (pendingSearchResults) {
+        setSearchResults(pendingSearchResults);
+        setPendingSearchResults(null);
+        setLoading(false);
+      }
     }
   };
 
   // 광고 바텀시트 닫기
   const handleAdClose = () => {
     setShowAdBottomSheet(false);
-    // 취소한 경우 저장된 결과도 표시하고 로딩 해제
-    if (pendingSearchResults) {
-      setSearchResults(pendingSearchResults);
-      setPendingSearchResults(null);
-      setLoading(false);
+    
+    // 사용자가 취소했으므로, 
+    // 1. 검색 결과를 보여주지 않아야 함 (이전 상태 유지)
+    // 2. 필터도 이전 상태로 복구해야 함
+    
+    setPendingSearchResults(null);
+    setLoading(false);
+    
+    // 필터(지역 선택)를 이전 상태로 되돌리기
+    if (prevSelectedSido) {
+      setSelectedSido(prevSelectedSido);
+      setSelectedSigungu(prevSelectedSigungu);
+      
+      // 이전 데이터 복구
+      if (prevSubsidies.length > 0) {
+        setSearchResults(prevSubsidies);
+      } else if (prevHasSearched) {
+        // 데이터는 없었지만 검색은 한 상태라면 (결과 없음 화면 등)
+        resetSubsidies(); // 혹은 빈 배열 세팅
+        // 여기서 hasSearched 상태를 true로 만들 수 있는 방법이 필요함.
+        // useSubsidies 훅에서 setSearchResults([] ) 호출 시 hasSearched=true가 됨.
+        setSearchResults([]);
+      }
     }
   };
 
@@ -196,7 +244,8 @@ const SubsidySearch = () => {
               margin: 0,
               textAlign: 'left',
             }}>
-              무공해차 통합누리집 공시 기준으로, 실시간 접수 현황에 따라 오차가 있을 수 있어요. 
+              2026년 기준 보조금 데이터는 무공해차 통합누리집 공시 기준으로 업데이트돼요. 
+              <br /> 실시간 접수 현황에 따라 오차가 있을 수 있어요. 
               <br /> 최종 지급 가능 여부는 관할 지자체 환경과 또는 구매 대리점에서 확인해요.
               {' '}
               <Paragraph.Link onClick={handleInfoClick} style={{ fontSize: '11px' }}>자세히</Paragraph.Link>

@@ -16,12 +16,12 @@ export const AdPromotionBottomSheet = ({
       style={{ backgroundColor: "#fff" }}
       header={
         <BottomSheet.Header>
-          다른 지역을 조회하려면 광고를 시청해요
+          계속 조회하려면 광고 시청이 필요해요
         </BottomSheet.Header>
       }
       headerDescription={
         <BottomSheet.HeaderDescription>
-          광고 시청 후 보조금 데이터를 확인할 수 있어요
+        2회 이상 조회하면 광고를 1회 시청해야 해요. <br/>광고 시청 후 바로 데이터를 보여드려요.
         </BottomSheet.HeaderDescription>
       }
       open={open}

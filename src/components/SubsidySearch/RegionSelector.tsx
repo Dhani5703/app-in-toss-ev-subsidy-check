@@ -67,7 +67,7 @@ export function RegionSelector({
             style={sigunguList.length === 0 ? disabledSelectStyle : selectStyle}
           >
             <option value="">
-              {sigunguList.length === 0 ? "시/군/구 전체" : "시/군/구를 선택해요"}
+              {sigunguList.length === 0 ? "시/군 전체" : "시/군을 선택해요"}
             </option>
             {sigunguList.map((sigungu) => (
               <option key={sigungu} value={sigungu}>

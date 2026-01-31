@@ -2,7 +2,7 @@ import './App.css'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import SubsidySearch from './SubsidySearch'
 import DataInfoPage from './pages/DataInfoPage'
-//import DataUploader from './DataUploader'
+// import DataUploader from './DataUploader'
 
 function App() {
   return (
