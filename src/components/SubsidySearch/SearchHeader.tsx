@@ -4,9 +4,9 @@
 export function SearchHeader() {
   return (
     <div style={{ 
-      padding: '8px 24px',
-      backgroundColor: '#fff',
-      borderBottom: '1px solid #f2f4f6'
+      padding: '0px 24px',
+      backgroundColor: '#f9fafb',
+      // borderBottom: '1px solid #f2f4f6'
     }}>
       <h1 style={{
         fontSize: '28px',
