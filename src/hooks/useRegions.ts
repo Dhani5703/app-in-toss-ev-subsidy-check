@@ -1,10 +1,9 @@
 import { useState, useEffect } from "react";
-import { collection, query, getDocs } from "firebase/firestore";
-import { db } from "../firebase";
+import { supabase } from "../supabase";
 import type { Region } from "../types";
 
 /**
- * 지역 정보를 Firestore에서 가져오는 훅
+ * 지역 정보를 Supabase에서 가져오는 훅
  */
 export function useRegions() {
   const [regions, setRegions] = useState<Region[]>([]);
@@ -15,10 +14,13 @@ export function useRegions() {
     const fetchRegions = async () => {
       try {
         setLoading(true);
-        const q = query(collection(db, "regions"));
-        const querySnapshot = await getDocs(q);
-        const data = querySnapshot.docs.map((doc) => doc.data() as Region);
-        setRegions(data);
+        const { data, error: fetchError } = await supabase
+          .from("regions")
+          .select("region_id, sido, sigungu")
+          .order("region_id", { ascending: true });
+
+        if (fetchError) throw fetchError;
+        setRegions((data as Region[]) ?? []);
         setError(null);
       } catch (err) {
         console.error("지역 데이터 로딩 실패:", err);
@@ -33,6 +35,3 @@ export function useRegions() {
 
   return { regions, loading, error };
 }
-
-
-

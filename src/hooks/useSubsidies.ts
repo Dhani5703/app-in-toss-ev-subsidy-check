@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { collection, query, where, getDocs } from "firebase/firestore";
-import { db } from "../firebase";
+import { supabase } from "../supabase";
 import type { Region, Subsidy } from "../types";
 import { filterValidSubsidies, sortSubsidies, findTargetRegion } from "../utils/subsidyUtils";
 
@@ -34,16 +33,17 @@ export function useSubsidies() {
         return [];
       }
 
-      const q = query(
-        collection(db, "subsidies"),
-        where("region_id", "==", targetRegion.region_id)
-      );
+      const { data: rawData, error } = await supabase
+        .from("subsidies")
+        .select("region_id, category, manufacturer, model_name, model_detail, national_subsidy, local_subsidy, total_subsidy")
+        .eq("region_id", targetRegion.region_id);
 
-      const querySnapshot = await getDocs(q);
-      const rawData = querySnapshot.docs.map((doc) => doc.data() as Subsidy);
+      if (error) throw error;
+
+      const subsidiesData = (rawData ?? []) as Subsidy[];
 
       // 유효한 데이터 필터링 및 정렬
-      const validData = filterValidSubsidies(rawData);
+      const validData = filterValidSubsidies(subsidiesData);
       const sortedData = sortSubsidies(validData);
 
       setSubsidies(sortedData);
@@ -56,7 +56,7 @@ export function useSubsidies() {
       setLoading(false);
     }
   };
-  
+
   const setSearchResults = (data: Subsidy[]) => {
     setSubsidies(data);
     setHasSearched(true);
@@ -77,6 +77,3 @@ export function useSubsidies() {
     setLoading
   };
 }
-
-
-

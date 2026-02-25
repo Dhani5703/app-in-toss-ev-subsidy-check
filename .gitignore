@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 
+# Migration export (민감 데이터 아님, 용량 관리용)
+scripts/export.json
+
 # Production
 dist/
 build/
