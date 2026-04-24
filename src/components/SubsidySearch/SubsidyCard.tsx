@@ -36,6 +36,13 @@ export function SubsidyCard({ subsidy }: SubsidyCardProps) {
       }}>
         {subsidy.manufacturer}
       </p>
+
+      {/* 지역 정보 (전체/시도 조회 시) */}
+      {subsidy.sido && (
+        <span style={{ fontSize: '12px', color: '#8B95A1', display: 'block', marginBottom: '8px' }}>
+          {subsidy.sido} {subsidy.sigungu || '전체'}
+        </span>
+      )}
       
       {/* 모델명 */}
       <h3 style={{
@@ -70,7 +77,7 @@ export function SubsidyCard({ subsidy }: SubsidyCardProps) {
             fontWeight: 600,
             color: '#191F28'
           }}>
-            {subsidy.national_subsidy.toLocaleString()} 만원
+            {(subsidy.national_subsidy ?? 0).toLocaleString()} 만원
           </span>
         </div>
 
@@ -93,7 +100,7 @@ export function SubsidyCard({ subsidy }: SubsidyCardProps) {
             fontWeight: 600,
             color: '#191F28'
           }}>
-            {subsidy.local_subsidy.toLocaleString()} 만원
+            {(subsidy.local_subsidy ?? 0).toLocaleString()} 만원
           </span>
         </div>
 
@@ -125,7 +132,7 @@ export function SubsidyCard({ subsidy }: SubsidyCardProps) {
               fontWeight: 800,
               color: '#3182F6'
             }}>
-              {subsidy.total_subsidy.toLocaleString()} 만원
+              {(subsidy.total_subsidy ?? 0).toLocaleString()} 만원
             </span>
           </div>
         </div>

@@ -1,5 +1,5 @@
 interface ResultsHeaderProps {
-  count: number;
+  count: number | null;
 }
 
 /**
@@ -24,13 +24,15 @@ export function ResultsHeader({ count }: ResultsHeaderProps) {
       </h2>
       <span style={{
         padding: '6px 12px',
-        backgroundColor: '#3182F6',
+        backgroundColor: count === null ? '#C4C9D1' : '#3182F6',
         borderRadius: '18px',
         fontSize: '15px',
         fontWeight: 700,
-        color: '#fff'
+        color: '#fff',
+        minWidth: '48px',
+        textAlign: 'center',
       }}>
-        {count}개
+        {count === null ? '...' : `${count.toLocaleString()}개`}
       </span>
     </div>
   );
