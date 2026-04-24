@@ -30,14 +30,11 @@ export function RegionSelector({
     borderRadius: '12px',
     backgroundColor: '#fff',
     cursor: 'pointer',
-    fontFamily: 'inherit'
+    fontFamily: 'inherit',
+    height: '56px',
   };
 
-  const disabledSelectStyle = {
-    ...selectStyle,
-    backgroundColor: '#f9fafb',
-    cursor: 'not-allowed'
-  };
+  const showSigungu = selectedSido && selectedSido !== '전체' && sigunguList.length > 0;
 
   return (
     <>
@@ -48,7 +45,8 @@ export function RegionSelector({
           onChange={(e) => onSidoChange(e.target.value)}
           style={selectStyle}
         >
-          <option value="">시/도를 선택해요</option>
+          <option value="" disabled>시/도를 선택해요</option>
+          <option value="전체">시/도 전체</option>
           {sidoList.map((sido) => (
             <option key={sido} value={sido}>
               {sido}
@@ -57,18 +55,16 @@ export function RegionSelector({
         </select>
       </div>
 
-      {/* 시/군/구 선택 */}
-      {selectedSido && (
+      {/* 시/군/구 선택 — 선택된 시/도에 시/군/구 데이터가 있을 때만 표시 */}
+      {showSigungu && (
         <div>
           <select
             value={selectedSigungu}
             onChange={(e) => onSigunguChange(e.target.value)}
-            disabled={sigunguList.length === 0}
-            style={sigunguList.length === 0 ? disabledSelectStyle : selectStyle}
+            style={selectStyle}
           >
-            <option value="">
-              {sigunguList.length === 0 ? "시/군 전체" : "시/군을 선택해요"}
-            </option>
+            <option value="" disabled>시/군을 선택해요</option>
+            <option value="전체">시/군 전체</option>
             {sigunguList.map((sigungu) => (
               <option key={sigungu} value={sigungu}>
                 {sigungu}
