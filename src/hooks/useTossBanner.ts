@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useCallback, useRef, useEffect } from 'react';
 import { TossAds } from '@apps-in-toss/web-framework';
 
 interface UseTossBannerOptions {
@@ -19,26 +19,28 @@ interface BannerCallbacks {
 
 /**
  * 토스 앱 배너 광고를 관리하는 커스텀 훅
- * 
+ * SDK 초기화(TossAds.initialize)는 상위 컴포넌트에서 처리하고
+ * isAdInitialized를 전달받아 attachBanner만 담당합니다.
+ *
  * @example
  * ```tsx
- * const { bannerRef, isAdSupported } = useTossBanner({
- *   adGroupId: 'ait-ad-test-banner-id',
- *   theme: 'light',
- *   tone: 'blackAndWhite',
- *   variant: 'card',
- * });
- * 
+ * const { bannerRef } = useTossBanner(
+ *   { adGroupId: 'ait-ad-test-banner-id', theme: 'light', tone: 'blackAndWhite', variant: 'card' },
+ *   isAdInitialized
+ * );
+ *
  * return (
  *   <div>
- *     {isAdSupported && (
- *       <div ref={bannerRef} style={{ width: '100%', height: '96px' }} />
- *     )}
+ *     {isAdSupported && <div ref={bannerRef} style={{ width: '100%', height: '96px' }} />}
  *   </div>
  * );
  * ```
  */
-export function useTossBanner(options: UseTossBannerOptions, callbacks?: BannerCallbacks) {
+export function useTossBanner(
+  options: UseTossBannerOptions,
+  isAdInitialized: boolean,
+  callbacks?: BannerCallbacks
+) {
   const {
     adGroupId,
     theme = 'light',
@@ -46,38 +48,7 @@ export function useTossBanner(options: UseTossBannerOptions, callbacks?: BannerC
     variant = 'card',
   } = options;
 
-  const [isAdInitialized, setIsAdInitialized] = useState(false);
   const bannerRef = useRef<HTMLDivElement>(null);
-
-  // TossAds 지원 여부 확인
-  const isAdSupported = (() => {
-    try {
-      return TossAds?.initialize?.isSupported && TossAds.initialize.isSupported();
-    } catch {
-      return false;
-    }
-  })();
-
-  // 배너 광고 초기화
-  useEffect(() => {
-    if (isAdInitialized || !isAdSupported) return;
-
-    try {
-      TossAds.initialize({
-        callbacks: {
-          onInitialized: () => {
-            console.log('광고 SDK 초기화 완료');
-            setIsAdInitialized(true);
-          },
-          onInitializationFailed: (error) => {
-            console.error('광고 SDK 초기화 실패:', error);
-          },
-        },
-      });
-    } catch (error) {
-      console.warn('광고 SDK 초기화 중 오류:', error);
-    }
-  }, [isAdInitialized, isAdSupported]);
 
   // 배너 광고 부착
   const attachBanner = useCallback(
@@ -95,15 +66,12 @@ export function useTossBanner(options: UseTossBannerOptions, callbacks?: BannerC
             callbacks?.onAdRendered?.(payload);
           },
           onAdViewable: (payload: { slotId: string }) => {
-            console.log('광고 노출됨:', payload.slotId);
             callbacks?.onAdViewable?.(payload);
           },
           onAdImpression: (payload: { slotId: string }) => {
-            console.log('광고 노출 기록됨:', payload.slotId);
             callbacks?.onAdImpression?.(payload);
           },
           onAdClicked: (payload: { slotId: string }) => {
-            console.log('광고 클릭됨:', payload.slotId);
             callbacks?.onAdClicked?.(payload);
           },
           onNoFill: (payload: { slotId: string }) => {
@@ -137,7 +105,5 @@ export function useTossBanner(options: UseTossBannerOptions, callbacks?: BannerC
 
   return {
     bannerRef,
-    isAdSupported,
-    isAdInitialized,
   };
 }
