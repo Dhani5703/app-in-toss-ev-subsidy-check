@@ -3,9 +3,16 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "overrides": {
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3"
+  },
   "scripts": {
     "dev": "granite dev",
-    "build": "granite build",
+    "build": "ait build",
     "lint": "eslint .",
     "preview": "vite preview",
     "deploy": "ait deploy",
@@ -13,14 +20,14 @@
     "import:supabase": "node scripts/import-supabase.mjs"
   },
   "dependencies": {
-    "@apps-in-toss/web-framework": "^1.6.2",
+    "@apps-in-toss/web-framework": "2.4.5",
     "@emotion/react": "^11.14.0",
     "@supabase/supabase-js": "^2.97.0",
     "@toss/tds-mobile": "^2.2.0",
     "@toss/tds-mobile-ait": "^2.2.0",
     "firebase": "^12.7.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
     "react-router-dom": "^7.11.0"
   },
   "devDependencies": {
